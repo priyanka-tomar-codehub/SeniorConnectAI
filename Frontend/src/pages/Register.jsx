@@ -14,6 +14,7 @@ function Register() {
   const [graduationYear, setGraduationYear] = useState("");
   const [company, setCompany] = useState("");
   const [designation, setDesignation] = useState("");
+  
 
   const navigate = useNavigate();
   
@@ -21,7 +22,9 @@ function Register() {
     e.preventDefault();
     try {
       const response = await api.post("/auth/register", { name, email, password, role, 
-        college, branch, currentYear, graduationYear });
+        college, branch, currentYear, graduationYear,company,
+  designation
+});
       console.log("Registration successful:", response.data);
       alert("Registration successful! Please log in.");
       navigate("/login");

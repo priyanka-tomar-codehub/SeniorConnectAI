@@ -22,6 +22,7 @@ function MentorDashboard() {
       skills: "",
       company: "",
       designation: "",
+      experience: "",
       college: "",
       linkedInProfile: "",
       githubProfile: ""
@@ -164,6 +165,7 @@ const fetchProfile = async () => {
       skills: user.skills?.join(", ") || "",
       company: user.company || "",
       designation: user.designation || "",
+      experience: user.experience ?? 0,
       college: user.college || "",
       linkedInProfile: user.linkedInProfile || "",
       githubProfile: user.githubProfile || ""
@@ -196,6 +198,7 @@ const handleUpdateProfile = async (e) => {
         .filter((skill) => skill !== ""),
       company: profile.company,
       designation: profile.designation,
+      experience: Number(profile.experience),
       college: profile.college,
       linkedInProfile: profile.linkedInProfile,
       githubProfile: profile.githubProfile
@@ -309,6 +312,21 @@ useEffect(() => {
                   placeholder="e.g. Software Engineer"
                   value={profile.designation}
                   onChange={handleProfileChange}
+                />
+              </div>
+
+              <div className="mentor-form-group">
+                <label>Work Experience (Years)</label>
+                <input
+                  type="number"
+                  name="experience"
+                  placeholder="Enter experience in years"
+                  min="0"
+                  max="60"
+                  step="0.5"
+                  value={profile.experience}
+                  onChange={handleProfileChange}
+                  required
                 />
               </div>
 

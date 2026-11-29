@@ -188,6 +188,7 @@ export const updateProfile = async (req, res) => {
             skills,
             company,
             designation,
+            experience,
             college,
             linkedInProfile,
             githubProfile
@@ -202,14 +203,34 @@ export const updateProfile = async (req, res) => {
             });
         }
 
+        // Update basic profile details
         user.name = name || user.name;
-        user.bio = bio || "";
-        user.skills = skills || [];
-        user.company = company || "";
-        user.designation = designation || "";
-        user.college = college || "";
-        user.linkedInProfile = linkedInProfile || "";
-        user.githubProfile = githubProfile || "";
+        user.bio = bio ?? user.bio;
+        user.skills = skills ?? user.skills;
+        user.company = company ?? user.company;
+        user.designation = designation ?? user.designation;
+        user.college = college ?? user.college;
+
+        // Update experience
+        if (experience !== undefined) {
+            const experienceValue = Number(experience);
+
+            if (
+                !Number.isFinite(experienceValue) ||
+                experienceValue < 0 ||
+                experienceValue > 60
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Experience must be between 0 and 60 years."
+                });
+            }
+
+            user.experience = experienceValue;
+        }
+
+        user.linkedInProfile = linkedInProfile ?? user.linkedInProfile;
+        user.githubProfile = githubProfile ?? user.githubProfile;
 
         const updatedUser = await user.save();
 
