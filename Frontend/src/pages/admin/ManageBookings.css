@@ -1,0 +1,144 @@
+.manage-bookings-page {
+    width: 100%;
+}
+
+.bookings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.bookings-header h2 {
+    margin-bottom: 8px;
+    color: #1e293b;
+}
+
+.bookings-header p {
+    color: #64748b;
+}
+
+.booking-count {
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.booking-filters {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.booking-filters input,
+.booking-filters select {
+    padding: 12px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+}
+
+.booking-filters input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.booking-filters select {
+    min-width: 160px;
+}
+
+.booking-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.booking-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.booking-table th,
+.booking-table td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.booking-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-size: 14px;
+}
+
+.booking-table td {
+    color: #334155;
+    font-size: 14px;
+}
+
+.booking-table td small {
+    display: block;
+    color: #64748b;
+    margin-top: 5px;
+}
+
+.booking-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.booking-status.confirmed {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.booking-status.completed {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.booking-status.cancelled {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.no-bookings {
+    background: white;
+    padding: 40px;
+    text-align: center;
+    border-radius: 12px;
+    color: #64748b;
+}
+
+.no-bookings h3 {
+    color: #334155;
+    margin-bottom: 10px;
+}
+
+.booking-error {
+    color: #dc2626;
+}
+
+@media (max-width: 600px) {
+    .booking-filters {
+        flex-direction: column;
+    }
+
+    .booking-filters input,
+    .booking-filters select {
+        width: 100%;
+    }
+}

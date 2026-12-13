@@ -12,6 +12,7 @@ import ChatPage from "./pages/ChatPage";
 import ManageStudents from "./pages/admin/ManageStudents";
 import ManageAlumni from "./pages/admin/ManageAlumni";
 import VerifyAlumni from "./pages/admin/VerifyAlumni";
+import ManageBookings from "./pages/admin/ManageBookings";
 
 function App() {
   return (
@@ -96,6 +97,15 @@ function App() {
     element={
         <ProtectedRoute allowedRole="admin">
             <VerifyAlumni />
+        </ProtectedRoute>
+    }
+    />
+
+    <Route
+    path="/admin/bookings"
+    element={
+        <ProtectedRoute allowedRole="admin">
+            <ManageBookings />
         </ProtectedRoute>
     }
     />

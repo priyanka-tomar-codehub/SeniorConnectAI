@@ -7,7 +7,8 @@ import {
     getAllAlumni,
     toggleAlumniBlock,
     getPendingAlumni,
-    updateAlumniVerification
+    updateAlumniVerification,
+    getAllBookings
 } from "../controllers/adminController.js";
 
 
@@ -42,4 +43,8 @@ router.patch(
     adminOnly,
     updateAlumniVerification
 );
+
+
+router.get("/bookings", protect, adminOnly, getAllBookings);
+
 export default router;

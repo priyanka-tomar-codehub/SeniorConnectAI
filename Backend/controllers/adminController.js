@@ -263,3 +263,26 @@ export const updateAlumniVerification = async (req, res) => {
         });
     }
 };
+
+// Get all bookings for Admin
+export const getAllBookings = async (req, res) => {
+    try {
+        const bookings = await Booking.find()
+            .populate("student", "name email")
+            .populate("mentor", "name email company designation")
+            .populate("slot", "date startTime endTime status")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            message: "All bookings fetched successfully",
+            data: bookings
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};

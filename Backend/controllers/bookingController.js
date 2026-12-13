@@ -141,6 +141,14 @@ export const cancelBooking = async (req, res) => {
     const bookingId = req.params.id;
     const booking = await Booking.findById(bookingId);
 
+    
+    if (!booking) {
+      return res.status(404).json({
+        success: false,
+        message: "Booking not found"
+      });
+    }
+
     if (booking.student.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
@@ -148,12 +156,6 @@ export const cancelBooking = async (req, res) => {
       });
     }
 
-    if (!booking) {
-      return res.status(404).json({
-        success: false,
-        message: "Booking not found"
-      });
-    }
 
     if (booking.status === "cancelled") {
       return res.status(400).json({
