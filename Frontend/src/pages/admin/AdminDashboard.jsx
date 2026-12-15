@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "../../components/admin/AdminLayout";
 import api from "../../services/api";
+import "./AdminDashboard.css";
 
 const AdminDashboard = () => {
     const [stats, setStats] = useState({
@@ -18,7 +19,6 @@ const AdminDashboard = () => {
         const fetchDashboardData = async () => {
             try {
                 const response = await api.get("/admin/dashboard");
-
                 setStats(response.data.data);
             } catch (error) {
                 console.error("Dashboard Error:", error);
@@ -39,69 +39,133 @@ const AdminDashboard = () => {
         {
             title: "Total Students",
             value: stats.totalStudents,
-            icon: "🎓"
+            icon: "🎓",
+            description: "Registered students",
+            theme: "green"
         },
         {
             title: "Total Alumni",
             value: stats.totalAlumni,
-            icon: "👨‍💼"
+            icon: "👨‍💼",
+            description: "Alumni community",
+            theme: "orange"
         },
         {
             title: "Total Bookings",
             value: stats.totalBookings,
-            icon: "📅"
+            icon: "📅",
+            description: "Mentorship sessions",
+            theme: "gold"
         },
         {
             title: "Pending Verifications",
             value: stats.pendingVerifications,
-            icon: "⏳"
+            icon: "⏳",
+            description: "Awaiting approval",
+            theme: "purple"
         },
         {
             title: "Verified Alumni",
             value: stats.verifiedAlumni,
-            icon: "✅"
+            icon: "✓",
+            description: "Approved mentors",
+            theme: "sage"
         }
     ];
 
     return (
         <AdminLayout>
-            <h2>Welcome to Admin Dashboard</h2>
+            <div className="admin-dashboard">
 
-            <p>Manage your SeniorConnect AI platform here.</p>
+                {/* Welcome Section */}
+                <div className="dashboard-welcome">
+                    <div>
+                        <span className="dashboard-label">
+                            OVERVIEW
+                        </span>
 
-            {loading ? (
-                <p>Loading dashboard data...</p>
-            ) : error ? (
-                <p style={{ color: "red" }}>{error}</p>
-            ) : (
-                <div style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                    gap: "20px",
-                    marginTop: "25px"
-                }}>
-                    {dashboardCards.map((card) => (
-                        <div
-                            key={card.title}
-                            style={{
-                                background: "white",
-                                padding: "25px",
-                                borderRadius: "12px",
-                                boxShadow: "0 2px 8px rgba(0,0,0,0.08)"
-                            }}
-                        >
-                            <h3>{card.icon} {card.title}</h3>
+                        <h1>Welcome Back, Admin!</h1>
 
-                            <h2 style={{
-                                fontSize: "30px",
-                                color: "#2563eb"
-                            }}>
-                                {card.value}
-                            </h2>
-                        </div>
-                    ))}
+                        <p>
+                            Here's what's happening in your
+                            SeniorConnect AI community.
+                        </p>
+                    </div>
+
+                    <div className="welcome-decoration">
+                        <span>✦</span>
+                        <div>SC</div>
+                    </div>
                 </div>
-            )}
+
+                {/* Statistics Section */}
+                <div className="dashboard-section-heading">
+                    <div>
+                        <h2>Platform Overview</h2>
+                        <p>Monitor your platform's activity and growth.</p>
+                    </div>
+                </div>
+
+                {loading ? (
+                    <div className="dashboard-message">
+                        Loading dashboard statistics...
+                    </div>
+                ) : error ? (
+                    <div className="dashboard-error">
+                        {error}
+                    </div>
+                ) : (
+                    <div className="dashboard-stats-grid">
+                        {dashboardCards.map((card) => (
+                            <div
+                                className={`dashboard-stat-card ${card.theme}`}
+                                key={card.title}
+                            >
+                                <div className="stat-card-top">
+                                    <div className="stat-icon">
+                                        {card.icon}
+                                    </div>
+
+                                    <span className="stat-indicator">
+                                        ●
+                                    </span>
+                                </div>
+
+                                <p className="stat-title">
+                                    {card.title}
+                                </p>
+
+                                <h2 className="stat-value">
+                                    {card.value ?? 0}
+                                </h2>
+
+                                <p className="stat-description">
+                                    {card.description}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {/* Bottom Section */}
+                {!loading && !error && (
+                    <div className="dashboard-bottom-card">
+                        <div className="bottom-card-icon">
+                            ✨
+                        </div>
+
+                        <div>
+                            <h3>Building Better Connections</h3>
+                            <p>
+                                SeniorConnect AI brings students and alumni
+                                together through mentorship, career guidance
+                                and meaningful conversations.
+                            </p>
+                        </div>
+                    </div>
+                )}
+
+            </div>
         </AdminLayout>
     );
 };

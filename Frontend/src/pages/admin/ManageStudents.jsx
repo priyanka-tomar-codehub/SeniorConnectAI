@@ -24,7 +24,7 @@ const ManageStudents = () => {
         });
         setStudents(response.data.data);
     }catch(error){
-        setError(error.response?.message ||
+        setError(error.response?.data?.message ||
             "Failed to fetch students"
         );
     }finally{
@@ -45,8 +45,7 @@ const handleToggleBlock = async (studentId) =>{
         setUpdatingId(studentId);
         setError("");
 
-        const response = await api.patch('/admin/students/${studentId}/block'
-        );
+        const response = await api.patch(`/admin/students/${studentId}/block`);
 
         alert(response.data.message);
 

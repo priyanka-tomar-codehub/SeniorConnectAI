@@ -7,7 +7,7 @@ const AdminLayout = ({ children }) => {
         <div style={{ display: "flex", minHeight: "100vh" }}>
             <AdminSidebar />
 
-            <div style={{ flex: 1, background: "#f1f5f9" }}>
+            <div style={{ flex: 1, background: "var(--bg)" }}>
                 <AdminNavbar />
 
                 <main style={{ padding: "25px" }}>
