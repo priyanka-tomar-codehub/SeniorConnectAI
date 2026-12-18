@@ -341,6 +341,24 @@ function StudentDashboard() {
                     </span>
                   </p>
 
+                  {/* Join Meeting */}
+                    {booking.status === "confirmed" && (
+                      booking.meetingLink ? (
+                        <a
+                          href={booking.meetingLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="primary-button"
+                        >
+                          Join Meeting →
+                        </a>
+                      ) : (
+                        <p className="meeting-waiting">
+                          Meeting link will be shared by your alumni.
+                        </p>
+                      )
+                    )}
+
                   {booking.status === "confirmed" && (
                     <button
                       className="danger-button"

@@ -15,6 +15,8 @@ function MentorDashboard() {
     const [showEditProfile, setShowEditProfile] = useState(false);
     const [chats, setChats] = useState([]);
     const [loadingChats, setLoadingChats] = useState(true);
+    const [meetingLinks, setMeetingLinks] = useState({});
+    const [savingMeeting, setSavingMeeting] = useState({});
 
     const [profile, setProfile] = useState({
       name: "",
@@ -143,6 +145,51 @@ const fetchMentorBookings = async () => {
   }
 };
 
+const handleMeetingLinkChange = (bookingId, value) => {
+  setMeetingLinks((prev) => ({
+    ...prev,
+    [bookingId]: value
+  }));
+};
+
+const handleSaveMeetingLink = async (bookingId) => {
+  const meetingLink = meetingLinks[bookingId]?.trim();
+
+  if (!meetingLink) {
+    alert("Please enter a Google Meet link.");
+    return;
+  }
+
+  try {
+    setSavingMeeting((prev) => ({
+      ...prev,
+      [bookingId]: true
+    }));
+
+    const response = await api.patch(
+      `/bookings/meeting-link/${bookingId}`,
+      { meetingLink }
+    );
+
+    alert(response.data.message || "Meeting link saved successfully!");
+
+    await fetchMentorBookings();
+
+  } catch (error) {
+    console.log("Meeting Link Error:", error.response?.data);
+
+    alert(
+      error.response?.data?.message ||
+      "Failed to save meeting link"
+    );
+  } finally {
+    setSavingMeeting((prev) => ({
+      ...prev,
+      [bookingId]: false
+    }));
+  }
+};
+
 const fetchMyChats = async () => {
   try {
     const response = await api.get("/chats");
@@ -253,7 +300,7 @@ useEffect(() => {
 
       {/* Welcome Banner */}
       <section className="mentor-welcome">
-        <h1>Welcome, Mentor! 👋</h1>
+        <h1>Welcome, Mentor!</h1>
         <p>
           Share your experience, guide students, and help them
           prepare for their careers.
@@ -602,6 +649,50 @@ useEffect(() => {
                     {booking.status}
                   </span>
                 </p>
+
+                {booking.status === "confirmed" && (
+              <div className="meeting-link-section">
+
+                <label>Google Meet Link</label>
+
+                <input
+                  type="url"
+                  placeholder="https://meet.google.com/..."
+                  value={
+                    meetingLinks[booking._id] ??
+                    booking.meetingLink ??
+                    ""
+                  }
+                  onChange={(e) =>
+                    handleMeetingLinkChange(booking._id, e.target.value)
+                  }
+                />
+
+                <button
+                  className="mentor-primary-button"
+                  onClick={() => handleSaveMeetingLink(booking._id)}
+                  disabled={savingMeeting[booking._id]}
+                >
+                  {savingMeeting[booking._id]
+                    ? "Saving..."
+                    : booking.meetingLink
+                    ? "Update Meeting Link"
+                    : "Save Meeting Link"}
+                </button>
+
+                {booking.meetingLink && (
+                  <a
+                    href={booking.meetingLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mentor-join-button"
+                  >
+                    Join Meeting →
+                  </a>
+                )}
+
+              </div>
+            )}
 
               </div>
             ))}

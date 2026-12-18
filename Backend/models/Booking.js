@@ -17,6 +17,10 @@ const bookingSchema = new mongoose.Schema(
             enum: ["confirmed", "completed", "cancelled"],
             default: "confirmed",
         },
+        meetingLink: {
+            type: String,
+            default: ""
+        },
         slot:{
             type: mongoose.Schema.Types.ObjectId,
             ref: "Slot",

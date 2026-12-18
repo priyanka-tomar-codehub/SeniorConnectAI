@@ -4,6 +4,7 @@ import { bookslot } from "../controllers/bookingController.js";
 import { getMyBookings } from "../controllers/bookingController.js";
 import {getMentorBookings} from "../controllers/bookingController.js";
 import { cancelBooking } from "../controllers/bookingController.js";
+import { addMeetingLink } from "../controllers/bookingController.js";
 
 const router = express.Router();
 
@@ -11,5 +12,6 @@ router.post('/', protect, bookslot);
 router.get("/my-bookings", protect, getMyBookings);
 router.get("/mentor-bookings", protect, getMentorBookings);
 router.patch("/cancel/:id", protect, cancelBooking);
+router.patch("/meeting-link/:id", protect, addMeetingLink);
 
 export default router;

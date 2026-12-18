@@ -151,17 +151,21 @@ function MockInterview() {
             />
           </div>
 
+          
+
           <div className="mock-field">
-            <label htmlFor="mock-difficulty">Question difficulty</label>
-            <select
-              id="mock-difficulty"
-              value={difficulty}
-              onChange={(e) => setDifficulty(e.target.value)}
-            >
-              <option value="beginner">Beginner</option>
-              <option value="intermediate">Intermediate</option>
-              <option value="advanced">Advanced</option>
-            </select>
+              <label htmlFor="mock-difficulty">Question difficulty</label>
+
+              <select
+                  id="mock-difficulty"
+                  value={difficulty}
+                  onChange={(e) => setDifficulty(e.target.value)}
+                  className="mock-difficulty-select"
+              >
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+              </select>
           </div>
 
           <div className="mock-field">

@@ -18,18 +18,12 @@ function Login() {
         password
       });
 
-      console.log(response.data);
-
       const user = response.data.data;
 
-      // Save JWT token
       localStorage.setItem("token", user.token);
-      localStorage.setItem("role", user.role); // Save user role
-
-      // Save user information
+      localStorage.setItem("role", user.role);
       localStorage.setItem("user", JSON.stringify(user));
 
-      // Redirect according to role
       if (user.role === "student") {
         navigate("/student-dashboard");
       } else if (user.role === "alumni") {
@@ -40,76 +34,88 @@ function Login() {
 
     } catch (error) {
       console.log(error.response?.data);
-      alert(
-        error.response?.data?.message || "Login failed"
-      );
+      alert(error.response?.data?.message || "Login failed");
     }
   };
 
   return (
     <div className="login-page">
 
-    <div className="login-left">
-      <h1>SeniorConnect AI</h1>
+      <div className="login-left">
+        <h1>SeniorConnect AI</h1>
 
-      <div className="login-intro">
-        <h2>Connect. Learn. Grow.</h2>
+        <div className="login-intro">
+          <span className="login-tagline">YOUR CAREER. YOUR COMMUNITY.</span>
+          <h2>Connect.<br />Learn.<br />Grow.</h2>
 
-        <p>
-          Connect with your college alumni,
-          get career guidance, and prepare
-          confidently for your dream job.
+          <p>
+            Connect with your college alumni,
+            get career guidance, and prepare
+            confidently for your dream job.
+          </p>
+        </div>
+
+        <p className="login-footer">
+          Empowering students through alumni connections.
         </p>
       </div>
+
+      <div className="login-right">
+        <div className="login-card">
+
+          <div className="login-icon">SC</div>
+
+          <h2>Welcome Back!</h2>
+
+          <p className="login-subtitle">
+            Sign in to continue your journey.
+          </p>
+
+          <form onSubmit={handleLogin}>
+
+            <label htmlFor="email">Email Address</label>
+
+            <input
+              id="email"
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+
+            <label htmlFor="password">Password</label>
+
+            <input
+              id="password"
+              type="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+
+            <button className="login-button" type="submit">
+              Login to Account
+            </button>
+
+            <p className="register-text">
+              Don't have an account?{" "}
+
+              <button
+                className="register-button"
+                type="button"
+                onClick={() => navigate("/register")}
+              >
+                Register
+              </button>
+            </p>
+
+          </form>
+        </div>
+      </div>
+
     </div>
-
-     <div className="login-right">
-       <div className="login-card">
-
-        <h2>Welcome Back!</h2>
-
-        <p className="login-subtitle">
-          Sign in to continue your journey.
-        </p>
-    
-
-      <form onSubmit={handleLogin}>
-            
-          <label htmlFor="email">Email Address</label>
-
-        <input
-          type="email"
-          placeholder="Enter email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-
-          <label htmlFor="password">Password</label>
-
-        <input
-          type="password"
-          placeholder="Enter password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-
-        <button className="login-button" type="submit">
-          Login
-        </button>
-        <p className="register-txt">
-          Don't have an account?{" "}
-
-          <button className="register-button" type="button" onClick={() => navigate("/register")}>
-            Register
-          </button>
-        </p>
-
-      </form>
-    </div>
-   </div>
-  </div>
   );
 }
 
