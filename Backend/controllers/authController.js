@@ -2,95 +2,106 @@ import User from "../models/User.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import bcrypt from "bcryptjs";
 import generateToken from "../utils/generateToken.js";
+import College from "../models/College.js";
 
 export const register = async (req, res) => {
-    try {
+  try {
+    const {
+      name,
+      email,
+      password,
+      role,
+      collegeId,
+      branch,
+      currentYear,
+      graduationYear,
+      company,
+      designation,
+    } = req.body;
 
-        // STEP 1: Receive data from frontend
-        const {
-            name,
-            email,
-            password,
-            role,
-            college,
-            branch,
-            currentYear,
-            graduationYear,
-            company,
-            designation
-        } = req.body;
-
-        // STEP 2: Validate common fields
-        if (!name || !email || !password || !role || !college) {
-            return res.status(400).json(
-                new ApiResponse(400, "Please fill all required fields.")
-            );
-        }
-
-        if (!["student", "alumni"].includes(role)) {
-            return res.status(403).json(
-                new ApiResponse(403, "Admin registration is not allowed.")
-            );
-        }
-
-        // STEP 3: Student validation
-        if (role === "student") {
-            if (!branch || !currentYear || !graduationYear) {
-                return res.status(400).json(
-                    new ApiResponse(400, "Student details are required.")
-                );
-            }
-        }
-
-        // STEP 4: Alumni validation
-        if (role === "alumni") {
-            if (!company || !designation) {
-                return res.status(400).json(
-                    new ApiResponse(400, "Alumni details are required.")
-                );
-            }
-        }
-
-        // STEP 5: Check if user already exists
-      
-         const existingUser = await User.findOne({
-            email: email.toLowerCase().trim()
-        });
-
-        if (existingUser) {
-            return res.status(409).json(
-                new ApiResponse(409, "User already exists.")
-            );
-        }
-        const hashedPassword = await bcrypt.hash(password, 10);
-
-          const user = await User.create({
-            name,
-            email: email.toLowerCase().trim(),
-            password: hashedPassword,
-            role,
-            college,
-            branch,
-            currentYear,
-            graduationYear,
-            company,
-            designation
-        });
-
-         return res.status(201).json(
-            new ApiResponse(201, "User Registered Successfully",{
-                 _id: user._id,
-                name: user.name,
-                email: user.email,
-                role: user.role
-            })
-        );
-
-    } catch (error) {
-        return res.status(500).json({
-            message: error.message,
-        });
+    if (!name || !email || !password || !role || !collegeId) {
+      return res.status(400).json(
+        new ApiResponse(400, "Please fill all required fields.")
+      );
     }
+
+    if (!["student", "alumni"].includes(role)) {
+      return res.status(403).json(
+        new ApiResponse(403, "Admin registration is not allowed.")
+      );
+    }
+
+    const collegeData = await College.findOne({
+      _id: collegeId,
+      isActive: true,
+    });
+
+    if (!collegeData) {
+      return res.status(400).json(
+        new ApiResponse(400, "Invalid or inactive college.")
+      );
+    }
+
+    if (role === "student") {
+      if (!branch || !currentYear || !graduationYear) {
+        return res.status(400).json(
+          new ApiResponse(400, "Student details are required.")
+        );
+      }
+    }
+
+    if (role === "alumni") {
+      if (!company || !designation) {
+        return res.status(400).json(
+          new ApiResponse(400, "Alumni details are required.")
+        );
+      }
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    if (existingUser) {
+      return res.status(409).json(
+        new ApiResponse(409, "User already exists.")
+      );
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = await User.create({
+      name,
+      email: normalizedEmail,
+      password: hashedPassword,
+      role,
+      collegeId: collegeData._id,
+      college: collegeData.name,
+      branch,
+      currentYear,
+      graduationYear,
+      company,
+      designation,
+      isEmailVerified: false,
+    });
+
+    return res.status(201).json(
+      new ApiResponse(201, "User Registered Successfully", {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        collegeId: user.collegeId,
+      })
+    );
+
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message,
+    });
+  }
 };
 
 export const login = async (req, res) => {
@@ -189,7 +200,6 @@ export const updateProfile = async (req, res) => {
             company,
             designation,
             experience,
-            college,
             linkedInProfile,
             githubProfile
         } = req.body;
@@ -209,7 +219,7 @@ export const updateProfile = async (req, res) => {
         user.skills = skills ?? user.skills;
         user.company = company ?? user.company;
         user.designation = designation ?? user.designation;
-        user.college = college ?? user.college;
+        
 
         // Update experience
         if (experience !== undefined) {

@@ -2,9 +2,7 @@ import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
-    // ==========================
     // Authentication
-    // ==========================
 
     name: {
       type: String,
@@ -27,13 +25,27 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["student", "alumni", "admin"],
+      enum: [
+        "student",
+        "alumni",
+        "admin",
+        "collegeAdmin",
+        "superadmin",
+      ],
       required: true,
     },
 
-    // ==========================
+    // Multi-College Reference
+
+    collegeId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "College",
+      required: function () {
+        return ["student", "alumni", "collegeAdmin"].includes(this.role);
+      },
+    },
+
     // Common Profile
-    // ==========================
 
     profileImage: {
       type: String,
@@ -53,7 +65,9 @@ const userSchema = new mongoose.Schema(
 
     college: {
       type: String,
-      required: true,
+      required: function () {
+        return this.role !== "superadmin";
+      },
       trim: true,
     },
 
@@ -73,9 +87,7 @@ const userSchema = new mongoose.Schema(
       },
     ],
 
-    // ==========================
     // Student Fields
-    // ==========================
 
     branch: {
       type: String,
@@ -108,9 +120,7 @@ const userSchema = new mongoose.Schema(
       default: "",
     },
 
-    // ==========================
     // Alumni Fields
-    // ==========================
 
     company: {
       type: String,
@@ -142,11 +152,11 @@ const userSchema = new mongoose.Schema(
     },
 
     verificationStatus: {
-    type: String,
-    enum: ["pending", "verified", "rejected"],
-    default: "pending",
+      type: String,
+      enum: ["pending", "verified", "rejected"],
+      default: "pending",
     },
-    
+
     rating: {
       type: Number,
       default: 0,
@@ -157,9 +167,7 @@ const userSchema = new mongoose.Schema(
       default: 0,
     },
 
-    // ==========================
     // Account Status
-    // ==========================
 
     isBlocked: {
       type: Boolean,

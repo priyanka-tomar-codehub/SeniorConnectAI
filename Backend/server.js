@@ -16,6 +16,7 @@ import socketAuth from "./middleware/socketAuth.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import Chat from "./models/Chat.js";
 import Message from "./models/Message.js";
+import collegeRoutes from "./routes/collegeRoutes.js";
 
 connectDB();
 
@@ -44,6 +45,7 @@ app.use("/api/bookings", bookingRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/chats", chatRoutes);
+app.use("/api/colleges", collegeRoutes);
 
 app.get('/',(req,res)=>{
     res.send("Server is ready")
