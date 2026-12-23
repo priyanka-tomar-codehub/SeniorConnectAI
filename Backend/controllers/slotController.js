@@ -18,8 +18,10 @@ export const createSlot = async (req, res) => {
             );
         }
         // Create Slot
+    
         const slot = await Slot.create({
             mentor: req.user._id,
+            collegeId: req.user.collegeId,
             date,
             startTime,
             endTime,
@@ -47,7 +49,8 @@ export const createSlot = async (req, res) => {
 export const getAvailableSlots = async (req, res) => {
   try {
     const slots = await Slot.find({
-      status: "available"
+      status: "available",
+      collegeId: req.user.collegeId
     });
 
     return res.status(200).json({
@@ -64,10 +67,12 @@ export const getAvailableSlots = async (req, res) => {
 };
 
 export const getMySlots = async (req, res) => {
-    try {   
+    try {
         const slots = await Slot.find({
-            mentor: req.user._id
+            mentor: req.user._id,
+            collegeId: req.user.collegeId
         });
+
         return res.status(200).json({
             success: true,
             data: slots
@@ -83,19 +88,19 @@ export const getMySlots = async (req, res) => {
  
 export const deleteSlot = async (req, res) => {
     try {
-        const slot = await Slot.findById(req.params.id);
+        const slot = await Slot.findOne({
+            _id: req.params.id,
+            mentor: req.user._id,
+            collegeId: req.user.collegeId
+        });
+
         if (!slot) {
             return res.status(404).json({
                 success: false,
                 message: "Slot not found"
             });
         }
-        if (slot.mentor.toString() !== req.user._id.toString()) {
-            return res.status(403).json({
-                success: false,
-                message: "You are not the owner of this slot"
-            });
-        }
+
         if (slot.status === "booked") {
             return res.status(400).json({
                 success: false,
@@ -103,12 +108,17 @@ export const deleteSlot = async (req, res) => {
             });
         }
 
+        await Slot.deleteOne({
+            _id: slot._id,
+            mentor: req.user._id,
+            collegeId: req.user.collegeId
+        });
 
-        await Slot.findByIdAndDelete(req.params.id);
         return res.status(200).json({
             success: true,
             message: "Slot deleted successfully"
         });
+
     } catch (error) {
         return res.status(500).json({
             success: false,
@@ -123,6 +133,7 @@ export const getMentorAvailableSlots = async (req, res) => {
 
     const slots = await Slot.find({
       mentor: mentorId,
+      collegeId: req.user.collegeId,
       status: "available",
     }).sort({ date: 1, startTime: 1 });
 

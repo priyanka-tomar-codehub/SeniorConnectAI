@@ -5,60 +5,90 @@ import ApiResponse from "../utils/ApiResponse.js";
 export const bookslot = async (req, res) => {
     try {
         const { slotId } = req.body;
-        const slot = await Slot.findById(slotId);
 
-        if (!slot) {
-            return res.status(404).json(
-                new ApiResponse(
-                    404,
-                    "Slot not found",
-                    "The specified slot does not exist."
-                )
-            );
+        if (req.user.role !== "student") {
+            return res.status(403).json({
+                success: false,
+                message: "Only students can book slots"
+            });
         }
 
-        if (slot.status !== "available") {
-          return res.status(400).json(
-             new ApiResponse(
-             400,
-             "Slot not available",
-             "This slot has already been booked or is no longer available."
-             )
-          );
-       }
-            const studentId = req.user._id;
+        if (!slotId) {
+            return res.status(400).json({
+                success: false,
+                message: "Slot ID is required"
+            });
+        }
 
+        // Find and reserve slot atomically
+        const slot = await Slot.findOneAndUpdate(
+            {
+                _id: slotId,
+                collegeId: req.user.collegeId,
+                status: "available"
+            },
+            {
+                $set: { status: "booked" }
+            },
+            { new: true }
+        );
+
+        if (!slot) {
+            return res.status(404).json({
+                success: false,
+                message: "Slot not available or does not belong to your college"
+            });
+        }
+
+        try {
             const booking = await Booking.create({
                 mentor: slot.mentor,
-                student: studentId,
-                slot: slotId
+                student: req.user._id,
+                slot: slot._id,
+                collegeId: req.user.collegeId
             });
-       
-        slot.status = "booked";
-        await slot.save();
 
-        return res.status(201).json(
-            new ApiResponse(
-                201,
-                "Slot booked successfully",
-                booking
-            )
+            return res.status(201).json(
+                new ApiResponse(
+                    201,
+                    "Slot booked successfully",
+                    booking
+                )
+            );
+
+        } catch (error) {
+            // Restore slot if booking creation fails
+           await Slot.findOneAndUpdate(
+            {
+                _id: slot._id,
+                collegeId: req.user.collegeId,
+                status: "booked"
+            },
+            {
+                $set: { status: "available" }
+            }
+        );
+
+            throw error;
+        }
+
+    } catch (error) {
+        return res.status(500).json(
+            new ApiResponse(500, "Internal Server Error", error.message)
         );
     }
-    catch (error) {
-        
-        return res.status(500).json(
-            new ApiResponse(
-                500,
-               "Internal Server Error",
-                 error.message)
-                );
-    }
-}
+};
 export const getMyBookings = async (req, res) => {
   try {
+    if (req.user.role !== "student") {
+  return res.status(403).json({
+    success: false,
+    message: "Only students can access their bookings"
+  });
+}
     const bookings = await Booking.find({
-      student: req.user._id
+      student: req.user._id,
+      collegeId: req.user.collegeId
     })
       .populate("mentor", "name email")
       .populate("slot");
@@ -77,8 +107,15 @@ export const getMyBookings = async (req, res) => {
 
 export const getMentorBookings = async (req, res) => {
   try {
+    if (req.user.role !== "alumni") {
+  return res.status(403).json({
+    success: false,
+    message: "Only alumni can access their bookings"
+  });
+}
     const bookings = await Booking.find({
-      mentor: req.user._id
+      mentor: req.user._id,
+      collegeId: req.user.collegeId
     })
       .populate("student", "name email")
       .populate("slot");
@@ -97,7 +134,7 @@ export const getMentorBookings = async (req, res) => {
 
 export const completeBooking = async (req, res) => {
   try {
-    const booking = await Booking.findById(req.params.id);
+    const booking = await Booking.findOne({ _id: req.params.id, collegeId: req.user.collegeId });
 
     if (!booking) {
       return res.status(404).json({
@@ -139,8 +176,8 @@ export const completeBooking = async (req, res) => {
 export const cancelBooking = async (req, res) => {
   try {
     const bookingId = req.params.id;
-    const booking = await Booking.findById(bookingId);
-
+    const booking = await Booking.findOne({ _id: bookingId, collegeId: req.user.collegeId });
+    
     
     if (!booking) {
       return res.status(404).json({
@@ -167,8 +204,13 @@ export const cancelBooking = async (req, res) => {
     booking.status = "cancelled";
     await booking.save();
 
-    const slot = await Slot.findById(booking.slot);
-
+    // Update the slot status to available
+   
+     const slot = await Slot.findOne({
+    _id: booking.slot,
+    collegeId: req.user.collegeId,
+    status: "booked"
+    });
     if (slot) {
       slot.status = "available";
       await slot.save();
@@ -193,7 +235,7 @@ export const cancelBooking = async (req, res) => {
 export const addMeetingLink = async (req, res) => {
   try {
     const { meetingLink } = req.body;
-    const booking = await Booking.findById(req.params.id);
+    const booking = await Booking.findOne({ _id: req.params.id, collegeId: req.user.collegeId });
 
     if (!booking) {
       return res.status(404).json({

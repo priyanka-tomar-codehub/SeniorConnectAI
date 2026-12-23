@@ -7,6 +7,11 @@ const bookingSchema = new mongoose.Schema(
                     ref: "User",
                     required: true   
                 },
+         collegeId: {
+                    type: mongoose.Schema.Types.ObjectId,
+                    ref: "College",
+                    required: true
+                },
         student:{
                     type: mongoose.Schema.Types.ObjectId,
                     ref: "User",

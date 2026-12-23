@@ -7,6 +7,11 @@ const slotSchema = new mongoose.Schema(
             ref: "User",
             required: true   
         },
+        collegeId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "College",
+            required: true
+        },
         date: {
             type: Date,
             required: true,

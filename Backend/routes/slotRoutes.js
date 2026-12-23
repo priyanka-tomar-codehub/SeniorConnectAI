@@ -8,7 +8,7 @@ import {getMentorAvailableSlots} from "../controllers/slotController.js";
 const router = express.Router();
 
 router.post("/", protect, createSlot);
-router.get("/available", getAvailableSlots);
+router.get("/available",protect, getAvailableSlots);
 router.get("/my-slots", protect, getMySlots);
 router.delete("/:id",protect, deleteSlot);
 router.get("/mentor/:mentorId", protect, getMentorAvailableSlots);

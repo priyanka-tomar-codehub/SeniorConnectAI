@@ -13,8 +13,10 @@ export const getMentors = async (req, res) => {
 
         let filter = {
             role: "alumni",
-            isVerified: true
-        };''
+            isVerified: true,
+            collegeId: req.user.collegeId,
+            isBlocked: false
+        };
 
        if (company) {
         filter.company = company;
@@ -54,32 +56,33 @@ export const getMentors = async (req, res) => {
 };
 export const getMentorById = async (req, res) => {
     try {
-        const mentor = await User.findById(req.params.id).select("-password");
-        if (!mentor) {
-         return res.status(404).json({
-         success: false,
-         message: "Mentor not found",
-        });
-        }
+        const mentor = await User.findOne({
+            _id: req.params.id,
+            role: "alumni",
+            isVerified: true,
+            isBlocked: false,
+            collegeId: req.user.collegeId
+        }).select("-password");
 
-        if(mentor.role==="alumni" && mentor.isVerified) {
-            return res.status(200).json(
-                new ApiResponse(
-                    200, 
-                    "Mentor fetched successfully",
-                     mentor)
-            );
-        } else {
+        if (!mentor) {
             return res.status(404).json({
                 success: false,
-                message: "Mentor is not verified or not an alumni",
+                message: "Mentor not found"
             });
         }
-  
-    }catch (error) {
+
+        return res.status(200).json(
+            new ApiResponse(
+                200,
+                "Mentor fetched successfully",
+                mentor
+            )
+        );
+
+    } catch (error) {
         return res.status(500).json({
             success: false,
-            message: error.message,
+            message: error.message
         });
     }
-}
+};
