@@ -28,7 +28,6 @@ const userSchema = new mongoose.Schema(
       enum: [
         "student",
         "alumni",
-        "admin",
         "collegeAdmin",
         "superadmin",
       ],

@@ -1,5 +1,5 @@
 import express from "express";
-import protect, { adminOnly } from "../middleware/authMiddleware.js";
+import protect, { collegeAdminOnly } from "../middleware/authMiddleware.js";
 import {
     getAdminDashboard,
     getAllStudents,
@@ -16,35 +16,35 @@ import {
 const router = express.Router();
 
 
-router.get("/dashboard", protect, adminOnly, getAdminDashboard);
-router.get("/students", protect, adminOnly, getAllStudents);
+router.get("/dashboard", protect, collegeAdminOnly, getAdminDashboard);
+router.get("/students", protect, collegeAdminOnly, getAllStudents);
 
-router.patch("/students/:id/block", protect, adminOnly, toggleStudentBlock);
+router.patch("/students/:id/block", protect, collegeAdminOnly, toggleStudentBlock);
 
-router.get("/alumni", protect, adminOnly, getAllAlumni);
+router.get("/alumni", protect, collegeAdminOnly, getAllAlumni);
 
 router.patch(
     "/alumni/:id/block",
     protect,
-    adminOnly,
+    collegeAdminOnly,
     toggleAlumniBlock
 );
 
 router.get(
     "/pending-alumni",
     protect,
-    adminOnly,
+    collegeAdminOnly,
     getPendingAlumni
 );
 
 router.patch(
     "/alumni/:id/verification",
     protect,
-    adminOnly,
+    collegeAdminOnly,
     updateAlumniVerification
 );
 
 
-router.get("/bookings", protect, adminOnly, getAllBookings);
+router.get("/bookings", protect, collegeAdminOnly, getAllBookings);
 
 export default router;

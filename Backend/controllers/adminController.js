@@ -1,32 +1,49 @@
 import User from "../models/User.js";
 import Booking from "../models/Booking.js";
 
+const getCollegeScope = (req) => ({
+    collegeId: req.user.collegeId
+});
 // Admin Dashboard Statistics
 export const getAdminDashboard = async (req, res) => {
     try {
-        const [
-            totalStudents,
-            totalAlumni,
-            totalBookings,
-            pendingVerifications,
-            verifiedAlumni
-        ] = await Promise.all([
-            User.countDocuments({ role: "student" }),
+        const scope = getCollegeScope(req);
 
-            User.countDocuments({ role: "alumni" }),
+const [
+    totalStudents,
+    totalAlumni,
+    totalBookings,
+    pendingVerifications,
+    verifiedAlumni
+] = await Promise.all([
+    User.countDocuments({
+        ...scope,
+        role: "student"
+    }),
 
-            Booking.countDocuments(),
+    User.countDocuments({
+        ...scope,
+        role: "alumni"
+    }),
 
-            User.countDocuments({
-                role: "alumni",
-                isVerified: false
-            }),
+    Booking.countDocuments(scope),
 
-            User.countDocuments({
-                role: "alumni",
-                isVerified: true
-            })
-        ]);
+   User.countDocuments({
+    ...scope,
+    role: "alumni",
+    isVerified: false,
+    $or: [
+        { verificationStatus: "pending" },
+        { verificationStatus: { $exists: false } }
+    ]
+}),
+
+    User.countDocuments({
+        ...scope,
+        role: "alumni",
+        isVerified: true
+    })
+]);
 
         return res.status(200).json({
             success: true,
@@ -54,8 +71,9 @@ export const getAllStudents = async (req, res) => {
         const { search } = req.query;
 
         let filter = {
-            role: "student"
-        };
+    role: "student",
+    collegeId: req.user.collegeId
+};
 
         if (search) {
             filter.$or = [
@@ -87,9 +105,10 @@ export const getAllStudents = async (req, res) => {
 export const toggleStudentBlock = async (req, res) => {
     try {
         const student = await User.findOne({
-            _id: req.params.id,
-            role: "student"
-        });
+    _id: req.params.id,
+    role: "student",
+    collegeId: req.user.collegeId
+});
 
         if (!student) {
             return res.status(404).json({
@@ -125,7 +144,10 @@ export const getAllAlumni = async (req, res) => {
     try {
         const { search } = req.query;
 
-        let filter = { role: "alumni" };
+        let filter = {
+            role: "alumni",
+            collegeId: req.user.collegeId
+        };
 
         if (search) {
             filter.$or = [
@@ -160,7 +182,8 @@ export const toggleAlumniBlock = async (req, res) => {
     try {
         const alumni = await User.findOne({
             _id: req.params.id,
-            role: "alumni"
+            role: "alumni",
+            collegeId: req.user.collegeId
         });
 
         if (!alumni) {
@@ -192,8 +215,10 @@ export const toggleAlumniBlock = async (req, res) => {
 // Get pending alumni for verification
 export const getPendingAlumni = async (req, res) => {
     try {
+        
         const alumni = await User.find({
             role: "alumni",
+            collegeId: req.user.collegeId,
             isVerified: false,
             $or: [
                 { verificationStatus: "pending" },
@@ -202,6 +227,7 @@ export const getPendingAlumni = async (req, res) => {
         })
         .select("-password")
         .sort({ createdAt: -1 });
+       
 
         return res.status(200).json({
             success: true,
@@ -230,7 +256,8 @@ export const updateAlumniVerification = async (req, res) => {
 
         const alumni = await User.findOne({
             _id: req.params.id,
-            role: "alumni"
+            role: "alumni",
+            collegeId: req.user.collegeId
         });
 
         if (!alumni) {
@@ -267,7 +294,9 @@ export const updateAlumniVerification = async (req, res) => {
 // Get all bookings for Admin
 export const getAllBookings = async (req, res) => {
     try {
-        const bookings = await Booking.find()
+        const bookings = await Booking.find({
+            collegeId: req.user.collegeId
+        })
             .populate("student", "name email")
             .populate("mentor", "name email company designation")
             .populate("slot", "date startTime endTime status")

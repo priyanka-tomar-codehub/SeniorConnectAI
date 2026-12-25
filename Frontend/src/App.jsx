@@ -60,7 +60,7 @@ function App() {
         <Route
           path="/admin/dashboard"
           element={
-            <ProtectedRoute allowedRole="admin">
+            <ProtectedRoute allowedRole="collegeAdmin">
               <AdminDashboard />
             </ProtectedRoute>
           }
@@ -69,7 +69,7 @@ function App() {
         <Route
           path="/admin/students"
           element={
-            <ProtectedRoute allowedRole="admin">
+            <ProtectedRoute allowedRole="collegeAdmin">
               <ManageStudents />
             </ProtectedRoute>
           }
@@ -86,7 +86,7 @@ function App() {
     <Route
         path="/admin/alumni"
         element={
-            <ProtectedRoute allowedRole="admin">
+            <ProtectedRoute allowedRole="collegeAdmin">
                 <ManageAlumni />
             </ProtectedRoute>
         }
@@ -95,7 +95,7 @@ function App() {
     <Route
     path="/admin/verify-alumni"
     element={
-        <ProtectedRoute allowedRole="admin">
+        <ProtectedRoute allowedRole="collegeAdmin">
             <VerifyAlumni />
         </ProtectedRoute>
     }
@@ -104,7 +104,7 @@ function App() {
     <Route
     path="/admin/bookings"
     element={
-        <ProtectedRoute allowedRole="admin">
+        <ProtectedRoute allowedRole="collegeAdmin">
             <ManageBookings />
         </ProtectedRoute>
     }

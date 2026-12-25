@@ -28,7 +28,7 @@ function Login() {
         navigate("/student-dashboard");
       } else if (user.role === "alumni") {
         navigate("/mentor-dashboard");
-      } else if (user.role === "admin") {
+      } else if (user.role === "collegeAdmin") {
         navigate("/admin/dashboard");
       }
 
