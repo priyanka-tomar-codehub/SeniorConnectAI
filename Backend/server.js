@@ -58,48 +58,37 @@ io.on("connection", (socket) => {
 
   
   socket.on("joinChat", async (chatId) => {
-    try {
-      
-      const chat = await Chat.findById(chatId);
+  try {
+    const chat = await Chat.findOne({
+      _id: chatId,
+      collegeId: socket.user.collegeId,
+      participants: socket.user._id
+    });
 
-      if (!chat) {
-        socket.emit("chatError", "Chat not found");
-        return;
-      }
-
-      // Check whether logged-in user is a participant
-      const isParticipant = chat.participants.some(
-        (participantId) =>
-          participantId.toString() === socket.user._id.toString()
-      );
-
-      if (!isParticipant) {
-        socket.emit("chatError", "You are not authorized to join this chat");
-        return;
-      }
-
-      // Join room
-      socket.join(chatId);
-
-      console.log(`${socket.user.name} joined room: ${chatId}`);
-
-      socket.emit("joinedChat", {
-        success: true,
-        message: "Joined chat room successfully",
-        chatId
-      });
-
-    } catch (error) {
-      console.log("Join chat error:", error.message);
-      socket.emit("chatError", "Unable to join chat room");
+    if (!chat) {
+      socket.emit("chatError", "Chat not found or access denied");
+      return;
     }
-  });
+
+    socket.join(chatId);
+
+    console.log(`${socket.user.name} joined room: ${chatId}`);
+
+    socket.emit("joinedChat", {
+      success: true,
+      message: "Joined chat room successfully",
+      chatId
+    });
+
+  } catch (error) {
+    console.log("Join chat error:", error.message);
+    socket.emit("chatError", "Unable to join chat room");
+  }
+});
 
   // Send Message Event
  socket.on("sendMessage", async ({ chatId, content }) => {
   try {
-     console.log("SendMessage event received:", chatId, content);
-    // Step 1: Validate message
     if (!chatId || !content || !content.trim()) {
       socket.emit("chatError", "Chat ID and message are required");
       return;
@@ -110,50 +99,35 @@ io.on("connection", (socket) => {
       return;
     }
 
-    // Step 2: Check whether user joined this room
     if (!socket.rooms.has(chatId)) {
       socket.emit("chatError", "Please join the chat first");
       return;
     }
 
-    // Step 3: Find chat
-    const chat = await Chat.findById(chatId);
+    const chat = await Chat.findOne({
+      _id: chatId,
+      collegeId: socket.user.collegeId,
+      participants: socket.user._id
+    });
 
     if (!chat) {
-      socket.emit("chatError", "Chat not found");
+      socket.emit("chatError", "Chat not found or access denied");
       return;
     }
 
-    // Step 4: Verify participant
-    const isParticipant = chat.participants.some(
-      (participantId) =>
-        participantId.toString() === socket.user._id.toString()
-    );
-
-    if (!isParticipant) {
-      socket.emit("chatError", "Unauthorized access");
-      return;
-    }
-
-    // Step 5: Save message in MongoDB
     const message = await Message.create({
-  chat: chatId,
-  sender: socket.user._id,
-  content: content
-});
-console.log("Message saved:", message);
-    // Step 6: Update latest message in Chat
+      chat: chatId,
+      collegeId: socket.user.collegeId,
+      sender: socket.user._id,
+      content: content.trim()
+    });
+
     chat.lastMessage = message._id;
     await chat.save();
 
-    
-   console.log("Message sent successfully");
-
-    // Step 7: Get populated message
     const populatedMessage = await Message.findById(message._id)
       .populate("sender", "name email role profileImage");
 
-    // Step 8: Send message to room participants
     io.to(chatId).emit("newMessage", populatedMessage);
 
     console.log("Message sent:", populatedMessage.content);

@@ -9,6 +9,11 @@ const chatSchema = new mongoose.Schema(
         required: true
       }
     ],
+    collegeId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "College",
+  required: true
+},
 
     lastMessage: {
       type: mongoose.Schema.Types.ObjectId,

@@ -7,6 +7,11 @@ const messageSchema = new mongoose.Schema(
       ref: "Chat",
       required: true
     },
+    collegeId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "College",
+  required: true
+},
 
     sender: {
       type: mongoose.Schema.Types.ObjectId,

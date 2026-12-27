@@ -24,6 +24,9 @@ const socketAuth = async (socket, next) => {
     if (user.isBlocked) {
       return next(new Error("Your account has been blocked"));
     }
+    if (!user.collegeId) {
+  return next(new Error("College is not assigned to your account"));
+}
 
     // Step 5: Allow only students and alumni
     if (!["student", "alumni"].includes(user.role)) {
