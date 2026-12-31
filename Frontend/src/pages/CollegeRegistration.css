@@ -1,0 +1,112 @@
+
+.college-registration {
+  min-height: 100vh;
+  padding: 40px 20px;
+  background: #f7f5ef;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #173f35;
+}
+
+.registration-card {
+  width: 100%;
+  max-width: 620px;
+  background: white;
+  padding: 36px;
+  border-radius: 16px;
+  border: 1px solid #e5e8e2;
+  box-sizing: border-box;
+}
+
+.registration-card h1 {
+  font-size: 28px;
+  margin: 0 0 10px;
+}
+
+.registration-card > p {
+  color: #68756e;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.registration-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.registration-card form h3 {
+  margin: 14px 0 4px;
+  font-size: 16px;
+}
+
+.registration-card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #d8ded8;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+}
+
+.registration-card input:focus {
+  border-color: #173f35;
+}
+
+.registration-card form button {
+  margin-top: 10px;
+  padding: 14px;
+  background: #173f35;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.registration-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.registration-card form button:hover:not(:disabled) {
+  background: #245747;
+}
+
+.back-login-btn {
+  margin-top: 18px;
+  padding: 10px 0;
+  background: transparent;
+  border: none;
+  color: #173f35;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.registration-success {
+  background: #e2f3e8;
+  color: #16834a;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.registration-error {
+  background: #fce8e6;
+  color: #c0392b;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 600px) {
+  .registration-card {
+    padding: 24px 18px;
+  }
+
+  .registration-card h1 {
+    font-size: 24px;
+  }
+}

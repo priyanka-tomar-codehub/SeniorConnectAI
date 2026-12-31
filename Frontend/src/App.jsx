@@ -13,6 +13,11 @@ import ManageStudents from "./pages/admin/ManageStudents";
 import ManageAlumni from "./pages/admin/ManageAlumni";
 import VerifyAlumni from "./pages/admin/VerifyAlumni";
 import ManageBookings from "./pages/admin/ManageBookings";
+import SuperAdminDashboard from "./pages/superadmin/SuperAdminDashboard";
+import ManageColleges from "./pages/superadmin/ManageColleges";
+import ManageCollegeRequests from "./pages/superadmin/ManageCollegeRequests";
+import CollegeRegistration from "./pages/CollegeRegistration";
+import SuperAdminLayout from "./components/superadmin/SuperAdminLayout";
 
 function App() {
   return (
@@ -25,6 +30,38 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
 
+        <Route
+  path="/superadmin/dashboard"
+  element={
+    <ProtectedRoute allowedRole="superadmin">
+      <SuperAdminLayout>
+        <SuperAdminDashboard />
+      </SuperAdminLayout>
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/superadmin/colleges"
+  element={
+    <ProtectedRoute allowedRole="superadmin">
+      <SuperAdminLayout>
+        <ManageColleges />
+      </SuperAdminLayout>
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/superadmin/requests"
+  element={
+    <ProtectedRoute allowedRole="superadmin">
+      <SuperAdminLayout>
+        <ManageCollegeRequests />
+      </SuperAdminLayout>
+    </ProtectedRoute>
+  }
+/>
         <Route
           path="/student-dashboard"
           element={<ProtectedRoute allowedRole = "student">
@@ -109,6 +146,11 @@ function App() {
         </ProtectedRoute>
     }
     />
+
+    <Route
+  path="/register-college"
+  element={<CollegeRegistration />}
+/>
                   
       </Routes>
     </BrowserRouter>

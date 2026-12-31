@@ -1,0 +1,153 @@
+
+.manage-requests {
+  min-height: 100vh;
+  padding: 32px;
+  background: #f7f5ef;
+  color: #173f35;
+}
+
+.manage-requests header {
+  margin-bottom: 28px;
+}
+
+.manage-requests header h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.manage-requests header p {
+  color: #68756e;
+}
+
+.requests-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.requests-container > h2 {
+  margin-bottom: 4px;
+}
+
+.request-card {
+  background: white;
+  border: 1px solid #e5e8e2;
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.request-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.request-heading h3 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.request-card > p {
+  color: #58665e;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.request-status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.request-status.pending {
+  background: #fff3d6;
+  color: #a66b00;
+}
+
+.request-status.approved {
+  background: #e2f3e8;
+  color: #16834a;
+}
+
+.request-status.rejected {
+  background: #fce8e6;
+  color: #c0392b;
+}
+
+.request-actions {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e9ece8;
+}
+
+.request-actions input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #d8ded8;
+  border-radius: 8px;
+  outline: none;
+}
+
+.request-actions input:focus {
+  border-color: #173f35;
+}
+
+.approve-request-btn,
+.reject-request-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.approve-request-btn {
+  background: #173f35;
+  color: white;
+}
+
+.reject-request-btn {
+  background: #fce8e6;
+  color: #c0392b;
+}
+
+.approve-request-btn:hover {
+  background: #245747;
+}
+
+.reject-request-btn:hover {
+  background: #f8d7d4;
+}
+
+.request-success {
+  color: #16834a;
+  margin-bottom: 18px;
+}
+
+.request-error {
+  color: #c0392b;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 650px) {
+  .manage-requests {
+    padding: 16px;
+  }
+
+  .request-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .request-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

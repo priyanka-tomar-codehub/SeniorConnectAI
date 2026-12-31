@@ -1,0 +1,105 @@
+
+.superadmin-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f7f5ef;
+  color: #173f35;
+}
+
+.superadmin-sidebar {
+  width: 250px;
+  min-width: 250px;
+  background: #173f35;
+  color: white;
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.superadmin-brand {
+  padding: 0 10px 30px;
+  border-bottom: 1px solid #45645b;
+}
+
+.superadmin-brand h2 {
+  font-size: 21px;
+  margin: 0 0 8px;
+}
+
+.superadmin-brand span {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #d9b88f;
+}
+
+.superadmin-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.superadmin-sidebar nav a {
+  text-decoration: none;
+  color: #dce8e1;
+  padding: 13px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.superadmin-sidebar nav a:hover {
+  background: #245747;
+  color: white;
+}
+
+.superadmin-sidebar nav a.active {
+  background: #d9b88f;
+  color: #173f35;
+  font-weight: 700;
+}
+
+.superadmin-logout {
+  margin-top: auto;
+  padding: 13px;
+  background: #a94b3c;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.superadmin-logout:hover {
+  background: #c45c4b;
+}
+
+.superadmin-main {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+@media (max-width: 768px) {
+  .superadmin-layout {
+    flex-direction: column;
+  }
+
+  .superadmin-sidebar {
+    width: 100%;
+    min-width: 0;
+    padding: 18px;
+  }
+
+  .superadmin-sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+
+  .superadmin-logout {
+    margin-top: 18px;
+    width: 100%;
+  }
+}

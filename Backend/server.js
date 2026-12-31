@@ -17,6 +17,8 @@ import chatRoutes from "./routes/chatRoutes.js";
 import Chat from "./models/Chat.js";
 import Message from "./models/Message.js";
 import collegeRoutes from "./routes/collegeRoutes.js";
+import superAdminRoutes from "./routes/superAdminRoutes.js";
+import collegeRequestRoutes from "./routes/collegeRequestRoutes.js";
 
 connectDB();
 
@@ -46,6 +48,8 @@ app.use("/api/ai", aiRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/chats", chatRoutes);
 app.use("/api/colleges", collegeRoutes);
+app.use("/api/superadmin", superAdminRoutes);
+app.use("/api/college-requests", collegeRequestRoutes);
 
 app.get('/',(req,res)=>{
     res.send("Server is ready")

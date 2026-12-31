@@ -104,156 +104,222 @@ export const register = async (req, res) => {
   }
 };
 
+
 export const login = async (req, res) => {
-    try {
+  try {
+    const { email, password } = req.body;
 
-        const { email, password } = req.body;
-
-        if (!email || !password) {
-       return res.status(400).json(
-        new ApiResponse(
-            400,
-            "Please provide email and password."
-        )
+    if (!email || !password) {
+      return res.status(400).json(
+        new ApiResponse(400, "Please provide email and password.")
       );
-     }
-     const user = await User.findOne({ email });
-
-     if (!user) {
-     return res.status(404).json(
-        new ApiResponse(
-            404,
-            "User not found."
-        )
-     );
-}
-    const isPasswordMatch = await bcrypt.compare(
-    password,
-    user.password
-);
-
-if (!isPasswordMatch) {
-    return res.status(401).json(
-        new ApiResponse(
-            401,
-            "Invalid credentials."
-        )
-    );
-}
-
-if (user.isBlocked) {
-    return res.status(403).json(
-        new ApiResponse(403, "Your account has been blocked.")
-    );
-}
-const token = generateToken(user._id);
-
-return res.status(200).json(
-    new ApiResponse(
-        200,
-        "Login Successful",
-        {
-            _id: user._id,
-            name: user.name,
-            email: user.email,
-            role: user.role,
-            token
-        }
-    )
-);
-        // return res.status(200).json(
-        //     new ApiResponse(
-        //         200,
-        //         "Login API Working",
-        //         {
-        //             email,
-        //             password
-        //         }
-        //     )
-        // );
-
-    } catch (error) {
-
-        return res.status(500).json({
-            message: error.message
-        });
-
     }
-};
-export const getProfile = async (req, res) => {
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    if (!user) {
+      return res.status(401).json(
+        new ApiResponse(401, "Invalid credentials.")
+      );
+    }
+
+    const isPasswordMatch = await bcrypt.compare(
+      password,
+      user.password
+    );
+
+    if (!isPasswordMatch) {
+      return res.status(401).json(
+        new ApiResponse(401, "Invalid credentials.")
+      );
+    }
+
+    if (user.isBlocked) {
+      return res.status(403).json(
+        new ApiResponse(403, "Your account has been blocked.")
+      );
+    }
+
+    // Super Admin is not linked to a college.
+    // All other roles must belong to an active college.
+    if (user.role !== "superadmin") {
+      if (!user.collegeId) {
+        return res.status(403).json(
+          new ApiResponse(403, "Your account is not linked to a college.")
+        );
+      }
+
+      const college = await College.findOne({
+        _id: user.collegeId,
+        isActive: true,
+      });
+
+      if (!college) {
+        return res.status(403).json(
+          new ApiResponse(403, "Your college is inactive or unavailable.")
+        );
+      }
+    }
+
+    const token = generateToken(user._id);
 
     return res.status(200).json(
-        new ApiResponse(
-            200,
-            "Profile fetched successfully",
-            req.user
-        )
+      new ApiResponse(200, "Login Successful", {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        collegeId: user.collegeId || null,
+        token,
+      })
     );
 
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message,
+    });
+  }
 };
-export const updateProfile = async (req, res) => {
-    try {
-        const {
-            name,
-            bio,
-            skills,
-            company,
-            designation,
-            experience,
-            linkedInProfile,
-            githubProfile
-        } = req.body;
 
-        const user = await User.findById(req.user._id).select("-password");
 
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found"
-            });
-        }
+export const getProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id)
+      .select("-password")
+      .populate("collegeId", "name code");
 
-        // Update basic profile details
-        user.name = name || user.name;
-        user.bio = bio ?? user.bio;
-        user.skills = skills ?? user.skills;
-        user.company = company ?? user.company;
-        user.designation = designation ?? user.designation;
-        
-
-        // Update experience
-        if (experience !== undefined) {
-            const experienceValue = Number(experience);
-
-            if (
-                !Number.isFinite(experienceValue) ||
-                experienceValue < 0 ||
-                experienceValue > 60
-            ) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Experience must be between 0 and 60 years."
-                });
-            }
-
-            user.experience = experienceValue;
-        }
-
-        user.linkedInProfile = linkedInProfile ?? user.linkedInProfile;
-        user.githubProfile = githubProfile ?? user.githubProfile;
-
-        const updatedUser = await user.save();
-
-        return res.status(200).json({
-            success: true,
-            message: "Profile updated successfully",
-            data: updatedUser
-        });
-
-    } catch (error) {
-        return res.status(500).json({
-            success: false,
-            message: error.message
-        });
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
     }
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile fetched successfully.",
+      data: user,
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
+export const updateProfile = async (req, res) => {
+  try {
+    const {
+      name,
+      bio,
+      skills,
+      company,
+      designation,
+      experience,
+      linkedInProfile,
+      githubProfile,
+    } = req.body;
+
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    // Basic profile validation
+    if (name !== undefined) {
+      if (typeof name !== "string" || !name.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: "Name must be a valid non-empty string.",
+        });
+      }
+
+      user.name = name.trim();
+    }
+
+    if (bio !== undefined) {
+      if (typeof bio !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: "Bio must be a string.",
+        });
+      }
+
+      user.bio = bio.trim();
+    }
+
+    // Skills validation
+    if (skills !== undefined) {
+      if (
+        !Array.isArray(skills) ||
+        skills.some(skill => typeof skill !== "string")
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Skills must be an array of strings.",
+        });
+      }
+
+      user.skills = skills.map(skill => skill.trim()).filter(Boolean);
+    }
+
+    // Alumni-specific fields
+    if (user.role === "alumni") {
+      if (company !== undefined) user.company = company;
+      if (designation !== undefined) user.designation = designation;
+
+      if (experience !== undefined) {
+        const experienceValue = Number(experience);
+
+        if (
+          !Number.isFinite(experienceValue) ||
+          experienceValue < 0 ||
+          experienceValue > 60
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: "Experience must be between 0 and 60 years.",
+          });
+        }
+
+        user.experience = experienceValue;
+      }
+    }
+
+    if (linkedInProfile !== undefined) {
+      user.linkedInProfile = linkedInProfile;
+    }
+
+    if (githubProfile !== undefined) {
+      user.githubProfile = githubProfile;
+    }
+
+    await user.save();
+
+    const updatedUser = user.toObject();
+    delete updatedUser.password;
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      data: updatedUser,
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
 };

@@ -30,6 +30,11 @@ function Login() {
         navigate("/mentor-dashboard");
       } else if (user.role === "collegeAdmin") {
         navigate("/admin/dashboard");
+      } else if (user.role === "superadmin") {
+        navigate("/superadmin/dashboard");
+      }else {
+        localStorage.clear();
+        alert("Invalid user role.");
       }
 
     } catch (error) {
