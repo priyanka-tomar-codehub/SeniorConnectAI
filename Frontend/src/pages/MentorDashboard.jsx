@@ -25,7 +25,6 @@ function MentorDashboard() {
       company: "",
       designation: "",
       experience: "",
-      college: "",
       linkedInProfile: "",
       githubProfile: ""
     });
@@ -119,16 +118,27 @@ if (startTime >= endTime) {
   }
 };
 
-const handleDeleteSlot = async (slotId) => {  
-  
-  api.delete(`/slots/${slotId}`)
-    .then((response) => {
-      console.log("Delete Slot:", response.data);
-      fetchMySlots(); // Refresh the slots list
-    })
-    .catch((error) => {
-      console.log("Delete Slot Error:", error.response?.data);
-    });
+const handleDeleteSlot = async (slotId) => {
+  const confirmDelete = window.confirm(
+    "Are you sure you want to delete this slot?"
+  );
+
+  if (!confirmDelete) return;
+
+  try {
+    const response = await api.delete(`/slots/${slotId}`);
+
+    alert(response.data.message || "Slot deleted successfully!");
+
+    await fetchMySlots();
+  } catch (error) {
+    console.error("Delete Slot Error:", error);
+
+    alert(
+      error.response?.data?.message ||
+      "Unable to delete slot. Please try again."
+    );
+  }
 };
 
 const fetchMentorBookings = async () => {
@@ -213,7 +223,6 @@ const fetchProfile = async () => {
       company: user.company || "",
       designation: user.designation || "",
       experience: user.experience ?? 0,
-      college: user.college || "",
       linkedInProfile: user.linkedInProfile || "",
       githubProfile: user.githubProfile || ""
     });
@@ -246,7 +255,6 @@ const handleUpdateProfile = async (e) => {
       company: profile.company,
       designation: profile.designation,
       experience: Number(profile.experience),
-      college: profile.college,
       linkedInProfile: profile.linkedInProfile,
       githubProfile: profile.githubProfile
     });
@@ -377,16 +385,7 @@ useEffect(() => {
                 />
               </div>
 
-              <div className="mentor-form-group">
-                <label>College</label>
-                <input
-                  type="text"
-                  name="college"
-                  placeholder="Your college"
-                  value={profile.college}
-                  onChange={handleProfileChange}
-                />
-              </div>
+              
 
               <div className="mentor-form-group">
                 <label>Skills</label>

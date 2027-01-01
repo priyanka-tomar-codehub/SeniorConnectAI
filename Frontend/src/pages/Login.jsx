@@ -116,6 +116,18 @@ function Login() {
               </button>
             </p>
 
+            <p className="register-text">
+              Are you a college representative?{" "}
+
+              <button
+                className="register-button"
+                type="button"
+                onClick={() => navigate("/register-college")}
+              >
+                Register Your College
+              </button>
+            </p>
+
           </form>
         </div>
       </div>
